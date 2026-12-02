@@ -116,6 +116,10 @@
   .row{display:flex;gap:12px;flex-wrap:wrap}
   .field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:150px;margin-bottom:12px}
   label{font-size:13px;font-weight:700}
+  textarea{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%;min-height:84px;resize:vertical}
+  textarea:focus{outline:2px solid var(--blue-deep);outline-offset:0;border-color:transparent}
+  .count{font-size:12px;color:var(--muted);text-align:right;margin-top:4px}
+  .reason{font-style:italic;color:var(--ink);font-size:14px;margin-top:4px;line-height:1.45}
   input[type=text],input[type=time]{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
   input:focus{outline:2px solid var(--blue-deep);outline-offset:0;border-color:transparent}
   .time-wrap{max-width:240px}
@@ -267,6 +271,10 @@
         <div class="field"><label for="last">Last name</label><input type="text" id="last" maxlength="30" autocomplete="family-name"></div>
       </div>
 
+      <div class="step"><i>4</i><b>Your reasoning <span style="font-weight:500;color:var(--muted)">(optional)</span></b></div>
+      <textarea id="reason" maxlength="300" placeholder="Why this date? Everyone sees it once picks are revealed."></textarea>
+      <div class="count"><span id="reasonCount">0</span>/300</div>
+
       <div class="summary hidden" id="betSummary"></div>
 
       <label class="check"><input type="checkbox" id="betConfirm">
@@ -393,7 +401,8 @@ function renderPick() {
       <div class="emoji">🔒💙</div>
       <div class="who">${esc(mine.first_name)} ${esc(mine.last_name)}</div>
       <p class="hint" style="margin:0">your pick is locked in:</p>
-      <p class="when">${esc(fmtLong(mine.pick_at))}</p>
+      <p class="when"${mine.reason ? ' style="margin-bottom:6px"' : ''}>${esc(fmtLong(mine.pick_at))}</p>
+      ${mine.reason ? `<p class="reason" style="margin:0 0 14px">"${esc(mine.reason)}"</p>` : ''}
       <div class="box">Everyone's picks get revealed when betting closes on <b>${esc(fmtLong(st.close_at))}</b>.<br>
         <b>Don't forget:</b> send your $5 before then. <a href="#payment">Payment info</a></div>
       ${st.phase === 'open' ? `<p style="margin:14px 0 0;font-size:14px;color:var(--muted)">Betting for someone else on this device? <button class="link" type="button" id="anotherBtn">Enter another bet</button></p>` : ''}`;
@@ -405,7 +414,8 @@ function renderPick() {
 
 function resetBetForm() {
   S.selDate = null;
-  ['#betTime', '#first', '#last'].forEach(s => $(s).value = '');
+  ['#betTime', '#first', '#last', '#reason'].forEach(s => $(s).value = '');
+  $('#reasonCount').textContent = '0';
   $('#betConfirm').checked = false;
   $('#betErr').textContent = '';
   renderCal('bet');
@@ -422,6 +432,7 @@ function validateBet() {
 }
 ['#betTime', '#first', '#last', '#betConfirm'].forEach(s => $(s).addEventListener('input', validateBet));
 $('#betConfirm').addEventListener('change', validateBet);
+$('#reason').addEventListener('input', () => { $('#reasonCount').textContent = $('#reason').value.length; });
 
 $('#betBtn').addEventListener('click', async () => {
   const btn = $('#betBtn');
@@ -431,6 +442,7 @@ $('#betBtn').addEventListener('click', async () => {
     const r = await rpc('submit_bet', {
       p_first: $('#first').value.trim(), p_last: $('#last').value.trim(),
       p_date: S.selDate, p_time: $('#betTime').value,
+      p_reason: $('#reason').value.trim() || null,
     });
     store.set(r);
     S.showForm = false;
@@ -503,7 +515,7 @@ function renderCal(which) {
       if (k === actualKey) cls.push('actual');
       const chips = bs.slice(0, 3).map(b => `<span class="chip"><b>${esc(b.first_name)} ${esc(b.last_name[0] || '')}.</b><span>${esc(fmtTimeTiny(b.pick_at))}</span></span>`).join('')
         + (bs.length > 3 ? `<span class="more">+${bs.length - 3} more</span>` : '');
-      const title = bs.map(b => `${b.first_name} ${b.last_name}, ${fmtCT(b.pick_at, {hour:'numeric', minute:'2-digit'})}`).join('\n');
+      const title = bs.map(b => `${b.first_name} ${b.last_name}, ${fmtCT(b.pick_at, {hour:'numeric', minute:'2-digit'})}${b.reason ? ': ' + b.reason : ''}`).join('\n');
       h += `<div class="${cls.join(' ')}" title="${esc(title)}"><span class="num">${d}${k === actualKey ? ' 💍' : ''}</span>${chips}</div>`;
     }
   }
@@ -564,13 +576,14 @@ async function renderBoard() {
       ${mine ? `<span><i style="border:2px solid var(--blue-deep)"></i>Your pick</span>` : ''}
       ${wins ? `<span><i style="background:var(--gold-soft);border:2px solid var(--gold)"></i>Winning pick</span><span>💍 The day he asked</span>` : ''}
     </div>
-    <details><summary>See all picks as a list</summary>` +
+    <details open><summary>All picks and reasoning</summary>` +
     bets.map(b => {
       const cls = ['li']; if (winSet.has(b)) cls.push('win'); else if (isMine(b)) cls.push('mine');
       const right = wins ? (winSet.has(b) ? `🏆<b>${money(prize / wins.length)}</b>` : esc(offBy(Date.parse(b.pick_at) - Date.parse(st.winning_at)))) : '';
       return `<div class="${cls.join(' ')}"><div>
           <div class="li-name">${esc(b.first_name)} ${esc(b.last_name)}${isMine(b) ? ' <span style="color:var(--blue-deep);font-size:13px">(you)</span>' : ''}</div>
-          <div class="li-when">${esc(fmtShort(b.pick_at))}</div></div>
+          <div class="li-when">${esc(fmtShort(b.pick_at))}</div>
+          ${b.reason ? `<div class="reason">"${esc(b.reason)}"</div>` : ''}</div>
         <div class="li-right">${right}</div></div>`;
     }).join('') + `</details></section>`;
 
