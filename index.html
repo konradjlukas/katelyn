@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When Will Eli Ask? 💙</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,800;1,9..144,700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F6F2E9; --card:#FFFDF8; --ink:#1D2A3A; --muted:#677385; --line:#E7E1D3;
+    --blue:#8EC5EA; --blue-mid:#BFDDF3; --blue-soft:#E6F2FB; --blue-deep:#2B6A9B; --blue-dark:#1F537C;
+    --gold:#E8B54A; --gold-soft:#FFF4D9; --red:#C0392B;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:'DM Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;
+    background-image:radial-gradient(circle at 0% 0%,#DDEEFA 0,transparent 38%),radial-gradient(circle at 100% 20%,#EAF4FC 0,transparent 30%)}
+  a{color:var(--blue-deep)}
+  .hidden{display:none!important}
+  .wrap{max-width:820px;margin:0 auto;padding:36px 16px 24px}
+
+  /* Intro */
+  .hero{text-align:center;margin:8px 0 24px}
+  h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(34px,7.5vw,58px);line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
+  h1 em{color:var(--blue-deep);font-style:italic}
+  .sub{color:var(--muted);margin:0;font-size:17px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:480px;margin:22px auto 0}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
+  .stat span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
+  .stat b{display:block;font-family:'Fraunces',serif;font-size:28px;margin-top:2px}
+
+  /* Cards */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 14px 34px -24px rgba(43,106,155,.45)}
+  .card h2{font-family:'Fraunces',serif;margin:0 0 12px;font-size:26px;line-height:1.15}
+  .card h3{font-family:'Fraunces',serif;margin:20px 0 10px;font-size:18px}
+  .card h3 small{font-family:'DM Sans',sans-serif;font-size:13px;color:var(--muted);font-weight:500}
+  .hint{color:var(--muted);margin:0 0 14px;font-size:15px;line-height:1.5}
+  .err{color:var(--red);font-size:14px;min-height:20px;margin-top:8px}
+
+  /* Rules */
+  .rules{counter-reset:r;list-style:none;padding:0;margin:0}
+  .rules li{counter-increment:r;display:flex;gap:14px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line);font-size:15.5px;line-height:1.5}
+  .rules li:last-child{border-bottom:0}
+  .rules li::before{content:counter(r);flex:none;width:26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue-deep);font-weight:700;display:grid;place-items:center;font-size:13px;border:1px solid var(--blue-mid)}
+
+  /* Payment */
+  .pay{display:grid;gap:10px}
+  .pay-row{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .pay-row .flag{font-size:28px;line-height:1;flex:none;width:32px;text-align:center}
+  .pay-row .grow{flex:1;min-width:0}
+  .pay-row .who{font-size:13px;color:var(--muted);font-weight:700}
+  .pay-row .how{font-size:16px;font-weight:700;word-break:break-all}
+  .pay-row.backup{background:var(--blue-soft);border-color:var(--blue-mid)}
+  .note{margin-top:14px;background:var(--gold-soft);border:1px solid #F1DCA8;border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.5}
+  .note .forfeit{display:block;margin-top:6px;font-weight:700;color:var(--blue-deep)}
+
+  /* Context */
+  .dates{list-style:none;padding:0;margin:0;display:grid;gap:9px}
+  .dates li{display:flex;gap:12px;align-items:flex-start}
+  .dates .d{flex:none;width:58px;text-align:center;font-weight:700;font-size:13px;color:var(--blue-deep);background:var(--blue-soft);border:1px solid var(--blue-mid);border-radius:8px;padding:3px 0}
+  .dates.future .d{background:#fff;border-style:dashed}
+  .dates .t{font-size:15px;line-height:1.45;padding-top:2px}
+  .dates .t small{display:block;color:var(--muted);font-size:13.5px;margin-top:1px}
+  .bullets{margin:0;padding-left:20px;display:grid;gap:6px;font-size:15px;line-height:1.45}
+  .bullets li::marker{color:var(--blue-deep)}
+
+  /* Calendar */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .cal-head h4{font-family:'Fraunces',serif;margin:0;font-size:21px}
+  .navbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:22px;cursor:pointer;color:var(--ink);line-height:1}
+  .navbtn:hover:not(:disabled){border-color:var(--blue-deep);color:var(--blue-deep)}
+  .navbtn:disabled{opacity:.3;cursor:default}
+  .grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+  .dow{text-align:center;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding-bottom:4px}
+  .day{min-height:64px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px;text-align:left;font:inherit;color:inherit;
+    display:flex;flex-direction:column;gap:3px;overflow:hidden;transition:transform .12s,border-color .12s,background .12s}
+  button.day{cursor:pointer}
+  button.day:hover:not(:disabled){border-color:var(--blue-deep);transform:translateY(-2px)}
+  .day .num{font-weight:700;font-size:14px}
+  .day.past{background:#F3EFE6;color:#C3BCAE;cursor:default}
+  .day.today .num{color:var(--blue-deep);text-decoration:underline;text-underline-offset:3px}
+  .day.selected{background:var(--blue-deep);border-color:var(--blue-deep);color:#fff}
+  .board .day{min-height:78px}
+  .day.has{background:var(--blue-soft);border-color:var(--blue-mid)}
+  .day.mine{border:2px solid var(--blue-deep)}
+  .day.win{background:var(--gold-soft);border:2px solid var(--gold)}
+  .day.actual{box-shadow:inset 0 0 0 2px var(--gold)}
+  .chip{font-size:11px;line-height:1.25;background:#fff;color:var(--blue-dark);border-radius:6px;padding:2px 5px;border:1px solid var(--blue-mid);overflow:hidden}
+  .chip b,.chip span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chip b{font-weight:700}
+  .chip span{color:var(--muted);font-size:10px}
+  .more{font-size:11px;color:var(--muted);font-weight:700}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)}
+  .legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+
+  /* Board list */
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  summary{cursor:pointer;font-weight:700;color:var(--blue-deep);font-size:15px}
+  .li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:10px}
+  .li:last-child{border-bottom:0}
+  .li.mine{background:var(--blue-soft)}
+  .li.win{background:var(--gold-soft)}
+  .li-name{font-weight:700}
+  .li-when{color:var(--muted);font-size:14px;margin-top:2px}
+  .li-right{text-align:right;font-size:13px;color:var(--muted);white-space:nowrap}
+  .li-right b{display:block;font-family:'Fraunces',serif;font-size:18px;color:var(--ink)}
+  .winner{background:linear-gradient(135deg,var(--gold-soft),#EAF4FC);border:2px solid var(--gold);text-align:center}
+
+  /* Bet form */
+  .step{display:flex;align-items:center;gap:10px;margin:22px 0 12px}
+  .step.first{margin-top:6px}
+  .step i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--blue-deep);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px;flex:none}
+  .step b{font-size:16px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:150px;margin-bottom:12px}
+  label{font-size:13px;font-weight:700}
+  input[type=text],input[type=time]{font:inherit;font-size:16px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);width:100%}
+  input:focus{outline:2px solid var(--blue-deep);outline-offset:0;border-color:transparent}
+  .time-wrap{max-width:240px}
+  .check{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--muted);margin:6px 0 14px;cursor:pointer;line-height:1.45}
+  .check input{margin-top:2px;accent-color:var(--blue-deep);width:17px;height:17px;flex:none}
+  .summary{background:var(--blue-soft);border:1px solid var(--blue-mid);border-radius:14px;padding:12px 14px;margin:6px 0 14px;font-size:15px}
+  .summary b{font-family:'Fraunces',serif;font-size:19px;color:var(--blue-dark)}
+  .btn{display:inline-block;text-decoration:none;font:inherit;font-weight:700;font-size:16px;border:0;border-radius:12px;padding:13px 20px;background:var(--blue-deep);color:#fff;cursor:pointer;transition:background .12s}
+  .btn:hover:not(:disabled){background:var(--blue-dark)}
+  .btn:disabled{opacity:.4;cursor:not-allowed}
+  .btn.full{width:100%}
+  .btn.small{font-size:13px;padding:7px 12px;border-radius:9px;background:var(--blue-soft);color:var(--blue-deep);border:1px solid var(--blue-mid)}
+  .btn.small:hover{background:var(--blue-mid)}
+  .link{background:none;border:0;padding:0;font:inherit;color:var(--blue-deep);font-weight:700;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+  /* Confirmation */
+  .done{text-align:center;border:2px solid var(--blue-mid);background:linear-gradient(180deg,#F1F8FD,var(--card))}
+  .done .emoji{font-size:44px;line-height:1}
+  .done .who{font-family:'Fraunces',serif;font-size:clamp(26px,5vw,34px);margin:8px 0 2px}
+  .done .when{font-family:'Fraunces',serif;font-size:clamp(20px,4vw,26px);color:var(--blue-deep);margin:0 0 14px}
+  .done .box{background:var(--card);border:1px dashed var(--blue-mid);border-radius:14px;padding:12px;font-size:14px;color:var(--muted);text-align:left;line-height:1.55}
+
+  footer{text-align:center;color:var(--muted);font-size:13px;padding:6px 16px 36px}
+
+  @media (max-width:560px){
+    .wrap{padding:26px 10px 20px}
+    .card{padding:16px;border-radius:18px}
+    .stat b{font-size:22px}
+    .stat span{font-size:10px}
+    .grid{gap:4px}
+    .day{min-height:48px;padding:3px;border-radius:9px}
+    .board .day{min-height:58px}
+    .day .num{font-size:12px}
+    .chip{font-size:9px;padding:1px 3px}
+    .chip span{font-size:8.5px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Intro -->
+  <header class="hero">
+    <h1>When will Eli ask <em>Katelyn</em>?</h1>
+    <p class="sub">To be his girlfriend, that is. Pick the moment. $5 to bet.</p>
+    <div class="stats">
+      <div class="stat"><span>Bets in</span><b id="sEntries">0</b></div>
+      <div class="stat"><span>Total pot</span><b id="sPot">$0</b></div>
+      <div class="stat"><span>Winner gets</span><b id="sPrize">$0</b></div>
+    </div>
+  </header>
+
+  <!-- Revealed picks (only after betting closes) -->
+  <div id="board" class="hidden"></div>
+
+  <!-- Rules -->
+  <section class="card" id="rules">
+    <h2>Rules</h2>
+    <ol class="rules">
+      <li><span>Choose <b>one date and time</b> per person. Once you lock it in, <b>it's final</b>.</span></li>
+      <li><span>You have to choose before betting closes: <b id="closeLabel">Dec 3, 11:59 PM</b>.</span></li>
+      <li><span>You also have to send the <b>$5</b> before betting closes. Payment info is below.</span></li>
+      <li><span>Nobody sees anyone else's pick until betting closes. Everyone's picks are revealed on <b>December 4</b>.</span></li>
+      <li><span>If two people choose the same day, <b>closest time wins</b>.</span></li>
+    </ol>
+  </section>
+
+  <!-- Payment -->
+  <section class="card" id="payment">
+    <h2>Payment</h2>
+    <p class="hint">Send <b style="color:var(--ink)">$5</b> before betting closes (so before December 4).</p>
+    <div class="pay">
+      <div class="pay-row">
+        <span class="flag">🇨🇦</span>
+        <div class="grow"><div class="who">Canadians: e-Transfer</div><div class="how">katelxnc@gmail.com</div></div>
+        <button class="btn small" type="button" data-copy="katelxnc@gmail.com">Copy</button>
+      </div>
+      <div class="pay-row">
+        <span class="flag">🇺🇸</span>
+        <div class="grow"><div class="who">Normal people: Zelle</div><div class="how">773-733-9639</div></div>
+        <button class="btn small" type="button" data-copy="7737339639">Copy</button>
+      </div>
+      <div class="pay-row backup">
+        <span class="flag">💸</span>
+        <div class="grow"><div class="who">Can't Zelle or e-Transfer? Venmo</div><div class="how">@Konrad-Lukasiewicz-1</div></div>
+        <button class="btn small" type="button" data-copy="@Konrad-Lukasiewicz-1">Copy</button>
+      </div>
+      <div class="pay-row backup">
+        <span class="flag">📱</span>
+        <div class="grow"><div class="who">None of those work?</div><div class="how">Contact Katelyn</div></div>
+      </div>
+    </div>
+    <div class="note">
+      <b>Note:</b> 10% of the pot goes to Katelyn for being the test subject. However, if at any point Katelyn asks Eli something along the lines of <i>"What are we?"</i> to speed things up, her 10% goes back into the pot.
+      <span class="forfeit hidden" id="forfeitNote">Update: she asked. Her 10% is back in the pot. 👀</span>
+    </div>
+  </section>
+
+  <!-- Context -->
+  <section class="card" id="context">
+    <h2>Important Context</h2>
+    <p class="hint">Straight from Katelyn. Use it wisely.</p>
+
+    <h3>Notable dates</h3>
+    <ul class="dates">
+      <li><span class="d">10/19</span><span class="t">Matched on Hinge</span></li>
+      <li><span class="d">10/29</span><span class="t">First date, then two more dates within the week</span></li>
+      <li><span class="d">11/04</span><span class="t">First kiss. Both admitted to deleting Hinge and staying exclusive</span></li>
+      <li><span class="d">11/06</span><span class="t">First time spending the night</span></li>
+      <li><span class="d">11/12</span><span class="t">He told his parents he was seeing me</span></li>
+      <li><span class="d">11/22</span><span class="t">Introduced him to Sam Hinton (coach) after my orchestra concert</span></li>
+    </ul>
+
+    <h3>Coming up</h3>
+    <ul class="dates future">
+      <li><span class="d">12/12</span><span class="t">We both leave campus for home</span></li>
+      <li><span class="d">01/03</span><span class="t">We'll both be back on campus</span></li>
+      <li><span class="d">01/14</span><span class="t">Leena visiting (01/14 to 01/18)<small>Very unlikely he'll ask then, but not impossible</small></span></li>
+    </ul>
+
+    <h3>General stats <small>(10/29 to 11/30)</small></h3>
+    <ul class="bullets">
+      <li>About 15 days spent together</li>
+      <li>8 sleepovers</li>
+      <li>Met all his roommates</li>
+      <li>They hold hands while walking</li>
+      <li>He dated his ex from the beginning of fall freshman year until November of junior year</li>
+    </ul>
+  </section>
+
+  <!-- Choose a date -->
+  <section id="pick">
+    <div class="card hidden" id="notOpen"></div>
+    <div class="card done hidden" id="doneCard"></div>
+
+    <div class="card hidden" id="betCard">
+      <h2>Choose your date</h2>
+      <p class="hint" id="betHint">Read the rules above first. Once you lock in, it's final.</p>
+
+      <div class="step first"><i>1</i><b>Pick the day</b></div>
+      <div id="betCal"></div>
+
+      <div class="step"><i>2</i><b>Pick the time (Central)</b></div>
+      <div class="time-wrap"><input type="time" id="betTime" step="60"></div>
+
+      <div class="step"><i>3</i><b>Who are you?</b></div>
+      <div class="row">
+        <div class="field"><label for="first">First name</label><input type="text" id="first" maxlength="30" autocomplete="given-name"></div>
+        <div class="field"><label for="last">Last name</label><input type="text" id="last" maxlength="30" autocomplete="family-name"></div>
+      </div>
+
+      <div class="summary hidden" id="betSummary"></div>
+
+      <label class="check"><input type="checkbox" id="betConfirm">
+        <span>I get it: my pick is final, and I'll send my $5 before betting closes.</span></label>
+      <button class="btn full" id="betBtn" type="button" disabled>Lock it in 🔒</button>
+      <div class="err" id="betErr"></div>
+    </div>
+  </section>
+
+</div>
+
+<footer>For any questions contact Katelyn</footer>
+
+<script>
+/* ===================== CONFIG ===================== */
+const CONFIG = {
+  SUPABASE_URL: 'https://qnhvzwzirfyjzioxkpip.supabase.co',
+  SUPABASE_KEY: 'sb_publishable_w8oVaX-ba2QQ7w1zCsXIVg_bWFnM8B2',
+  ENTRY_FEE: 5,
+  KATELYN_CUT: 0.10,
+  TZ: 'America/Chicago',
+};
+/* ================================================== */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const money = n => '$' + (Math.round(n * 100) / 100).toLocaleString('en-US', {minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2});
+
+const S = { status: null, skew: 0, target: null, betMonth: null, selDate: null, showForm: false, bets: null, boardMonth: null };
+
+const store = {
+  get()  { try { return JSON.parse(localStorage.getItem('eliPoolBet') || 'null'); } catch { return null; } },
+  set(v) { try { localStorage.setItem('eliPoolBet', JSON.stringify(v)); } catch {} },
+};
+
+async function rpc(fn, body = {}) {
+  const res = await fetch(`${CONFIG.SUPABASE_URL}/rest/v1/rpc/${fn}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', apikey: CONFIG.SUPABASE_KEY },
+    body: JSON.stringify(body),
+  });
+  const data = await res.json().catch(() => null);
+  if (!res.ok) throw new Error((data && data.message) || 'Something went wrong. Try again.');
+  return data;
+}
+
+/* ---------- Time helpers (everything in Central) ---------- */
+const now = () => Date.now() + S.skew;
+function ctParts(d) {
+  const p = {};
+  new Intl.DateTimeFormat('en-US', {timeZone: CONFIG.TZ, year:'numeric', month:'2-digit', day:'2-digit', hour:'2-digit', minute:'2-digit', hourCycle:'h23'})
+    .formatToParts(new Date(d)).forEach(x => p[x.type] = x.value);
+  return p;
+}
+const ctKey = d => { const p = ctParts(d); return `${p.year}-${p.month}-${p.day}`; };
+const fmtCT = (d, o) => new Date(d).toLocaleString('en-US', {...o, timeZone: CONFIG.TZ});
+const fmtLong = d => `${fmtCT(d, {weekday:'long', month:'long', day:'numeric'})} at ${fmtCT(d, {hour:'numeric', minute:'2-digit'})}`;
+const fmtShort = d => `${fmtCT(d, {weekday:'short', month:'short', day:'numeric'})}, ${fmtCT(d, {hour:'numeric', minute:'2-digit'})}`;
+const fmtTimeTiny = d => fmtCT(d, {hour:'numeric', minute:'2-digit'}).replace(':00', '').replace(' AM', 'a').replace(' PM', 'p');
+const fmtDateKey = k => new Date(k + 'T12:00:00Z').toLocaleDateString('en-US', {weekday:'long', month:'long', day:'numeric', timeZone:'UTC'});
+const fmtTime24 = t => { const [h, m] = t.split(':').map(Number); return `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'AM' : 'PM'}`; };
+const monthOf = k => [+k.slice(0, 4), +k.slice(5, 7) - 1];
+
+function offBy(ms) {
+  ms = Math.abs(ms);
+  if (ms < 60000) return 'exact!';
+  const m = Math.round(ms / 60000), d = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60), mm = m % 60;
+  return 'off by ' + [d && d + 'd', h && h + 'h', mm && mm + 'm'].filter(Boolean).join(' ');
+}
+function payout(n, forfeit) {
+  const pot = n * CONFIG.ENTRY_FEE;
+  const cut = forfeit ? 0 : pot * CONFIG.KATELYN_CUT;
+  return { pot, prize: pot - cut };
+}
+
+/* ---------- Status ---------- */
+async function loadStatus() {
+  let st;
+  try { st = await rpc('get_status'); }
+  catch (e) { console.warn(e); return; }
+  if (!S.status || S.status.phase !== st.phase || S.status.count !== st.count || S.status.winning_at !== st.winning_at) S.bets = null;
+  S.status = st;
+  S.skew = Date.parse(st.now) - Date.now();
+  render();
+}
+
+function render() {
+  const st = S.status;
+  const { pot, prize } = payout(st.count, st.katelyn_forfeit);
+  $('#sEntries').textContent = st.count;
+  $('#sPot').textContent = money(pot);
+  $('#sPrize').textContent = money(prize);
+  $('#closeLabel').textContent = fmtCT(st.close_at, {month:'short', day:'numeric'}) + ', ' + fmtCT(st.close_at, {hour:'numeric', minute:'2-digit'});
+  $('#forfeitNote').classList.toggle('hidden', !st.katelyn_forfeit);
+
+  // Reload automatically when betting opens or closes
+  const t = st.phase === 'upcoming' ? Date.parse(st.open_at) : st.phase === 'open' ? Date.parse(st.close_at) : null;
+  S.target = t && t > now() ? t : null;
+
+  renderPick();
+  renderBoard();
+}
+
+setInterval(() => { if (S.target && now() >= S.target) { S.target = null; loadStatus(); } }, 1000);
+setInterval(() => { if (document.visibilityState === 'visible') loadStatus(); }, 60000);
+
+/* ---------- Choose a date ---------- */
+function renderPick() {
+  const st = S.status, mine = store.get();
+  const closed = st.phase === 'closed';
+  $('#pick').classList.toggle('hidden', closed);
+  if (closed) return;
+
+  const showDone = !!mine && !S.showForm;
+  $('#notOpen').classList.toggle('hidden', st.phase !== 'upcoming' || showDone);
+  $('#notOpen').innerHTML = `<h2>Choose your date</h2><p class="hint" style="margin:0">Betting opens ${esc(fmtLong(st.open_at))}.</p>`;
+  $('#doneCard').classList.toggle('hidden', !showDone);
+  $('#betCard').classList.toggle('hidden', st.phase !== 'open' || showDone);
+  $('#betHint').textContent = `Closes ${fmtLong(st.close_at)}. Read the rules above first. Once you lock in, it's final.`;
+
+  if (showDone) {
+    $('#doneCard').innerHTML = `
+      <div class="emoji">🔒💙</div>
+      <div class="who">${esc(mine.first_name)} ${esc(mine.last_name)}</div>
+      <p class="hint" style="margin:0">your pick is locked in:</p>
+      <p class="when">${esc(fmtLong(mine.pick_at))}</p>
+      <div class="box">Everyone's picks get revealed when betting closes on <b>${esc(fmtLong(st.close_at))}</b>.<br>
+        <b>Don't forget:</b> send your $5 before then. <a href="#payment">Payment info</a></div>
+      ${st.phase === 'open' ? `<p style="margin:14px 0 0;font-size:14px;color:var(--muted)">Betting for someone else on this device? <button class="link" type="button" id="anotherBtn">Enter another bet</button></p>` : ''}`;
+    const ab = $('#anotherBtn');
+    if (ab) ab.onclick = () => { S.showForm = true; resetBetForm(); renderPick(); $('#betCard').scrollIntoView(); };
+  }
+  if (!S.betMonth) { S.betMonth = monthOf(ctKey(now())); renderCal('bet'); }
+}
+
+function resetBetForm() {
+  S.selDate = null;
+  ['#betTime', '#first', '#last'].forEach(s => $(s).value = '');
+  $('#betConfirm').checked = false;
+  $('#betErr').textContent = '';
+  renderCal('bet');
+  validateBet();
+}
+
+function validateBet() {
+  const time = $('#betTime').value, sum = $('#betSummary');
+  if (S.selDate) {
+    sum.classList.remove('hidden');
+    sum.innerHTML = `Your pick: <b>${esc(fmtDateKey(S.selDate))}${time ? ' at ' + esc(fmtTime24(time)) : ''}</b>${time ? '' : '<br><span style="color:var(--muted)">Now pick a time.</span>'}`;
+  } else sum.classList.add('hidden');
+  $('#betBtn').disabled = !(S.selDate && time && $('#first').value.trim() && $('#last').value.trim() && $('#betConfirm').checked);
+}
+['#betTime', '#first', '#last', '#betConfirm'].forEach(s => $(s).addEventListener('input', validateBet));
+$('#betConfirm').addEventListener('change', validateBet);
+
+$('#betBtn').addEventListener('click', async () => {
+  const btn = $('#betBtn');
+  $('#betErr').textContent = '';
+  btn.disabled = true; btn.textContent = 'Locking in...';
+  try {
+    const r = await rpc('submit_bet', {
+      p_first: $('#first').value.trim(), p_last: $('#last').value.trim(),
+      p_date: S.selDate, p_time: $('#betTime').value,
+    });
+    store.set(r);
+    S.showForm = false;
+    resetBetForm();
+    await loadStatus();
+    $('#doneCard').scrollIntoView({block: 'center'});
+  } catch (e) {
+    $('#betErr').textContent = e.message;
+    validateBet();
+  }
+  btn.textContent = 'Lock it in 🔒';
+});
+
+/* ---------- Calendar ---------- */
+function winnersOf(bets, winAt) {
+  if (!winAt || !bets || !bets.length) return null;
+  const w = Date.parse(winAt), dist = b => Math.abs(Date.parse(b.pick_at) - w);
+  const best = Math.min(...bets.map(dist));
+  return bets.filter(b => dist(b) === best);
+}
+
+function renderCal(which) {
+  const el = which === 'bet' ? $('#betCal') : $('#boardCal');
+  if (!el) return;
+  const [y, m] = S[which + 'Month'];
+  const today = ctKey(now());
+  const first = new Date(Date.UTC(y, m, 1)).getUTCDay();
+  const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  const [ty, tm] = monthOf(today);
+  const atMin = which === 'bet' && (y < ty || (y === ty && m <= tm));
+  const title = new Date(Date.UTC(y, m, 1)).toLocaleDateString('en-US', {month:'long', year:'numeric', timeZone:'UTC'});
+
+  let groups = {}, winKeys = new Set(), actualKey = null, mineKey = null;
+  if (which === 'board') {
+    (S.bets || []).forEach(b => (groups[ctKey(b.pick_at)] ||= []).push(b));
+    const w = winnersOf(S.bets, S.status.winning_at);
+    if (w) { w.forEach(b => winKeys.add(ctKey(b.pick_at))); actualKey = ctKey(S.status.winning_at); }
+    const mine = store.get(); if (mine) mineKey = ctKey(mine.pick_at);
+  }
+
+  let h = `<div class="cal-head">
+      <button class="navbtn" type="button" data-nav="${which}:-1" ${atMin ? 'disabled' : ''} aria-label="Previous month">‹</button>
+      <h4>${title}</h4>
+      <button class="navbtn" type="button" data-nav="${which}:1" aria-label="Next month">›</button>
+    </div><div class="grid">`;
+  h += ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="dow">${d}</div>`).join('');
+  for (let i = 0; i < first; i++) h += '<div></div>';
+
+  for (let d = 1; d <= days; d++) {
+    const k = `${y}-${pad(m + 1)}-${pad(d)}`;
+    const cls = ['day'];
+    if (k === today) cls.push('today');
+    if (which === 'bet') {
+      const ok = k >= today;
+      if (!ok) cls.push('past');
+      if (k === S.selDate) cls.push('selected');
+      h += `<button type="button" class="${cls.join(' ')}" data-date="${k}" ${ok ? '' : 'disabled'}><span class="num">${d}</span></button>`;
+    } else {
+      const bs = (groups[k] || []).slice().sort((a, b) => Date.parse(a.pick_at) - Date.parse(b.pick_at));
+      if (bs.length) cls.push('has');
+      if (k === mineKey) cls.push('mine');
+      if (winKeys.has(k)) cls.push('win');
+      if (k === actualKey) cls.push('actual');
+      const chips = bs.slice(0, 3).map(b => `<span class="chip"><b>${esc(b.first_name)} ${esc(b.last_name[0] || '')}.</b><span>${esc(fmtTimeTiny(b.pick_at))}</span></span>`).join('')
+        + (bs.length > 3 ? `<span class="more">+${bs.length - 3} more</span>` : '');
+      const title = bs.map(b => `${b.first_name} ${b.last_name}, ${fmtCT(b.pick_at, {hour:'numeric', minute:'2-digit'})}`).join('\n');
+      h += `<div class="${cls.join(' ')}" title="${esc(title)}"><span class="num">${d}${k === actualKey ? ' 💍' : ''}</span>${chips}</div>`;
+    }
+  }
+  el.innerHTML = h + '</div>';
+}
+
+document.addEventListener('click', e => {
+  const nav = e.target.closest('[data-nav]');
+  if (nav) {
+    const [which, delta] = nav.dataset.nav.split(':');
+    let [y, m] = S[which + 'Month'];
+    m += +delta;
+    if (m < 0) { m = 11; y--; }
+    if (m > 11) { m = 0; y++; }
+    S[which + 'Month'] = [y, m];
+    renderCal(which);
+    return;
+  }
+  const day = e.target.closest('button.day[data-date]');
+  if (day && !day.disabled) { S.selDate = day.dataset.date; renderCal('bet'); validateBet(); return; }
+  const copy = e.target.closest('[data-copy]');
+  if (copy) {
+    try { navigator.clipboard.writeText(copy.dataset.copy); copy.textContent = 'Copied!'; setTimeout(() => copy.textContent = 'Copy', 1500); } catch {}
+  }
+});
+
+/* ---------- Revealed picks (after close) ---------- */
+async function renderBoard() {
+  const st = S.status, el = $('#board');
+  if (st.phase !== 'closed') { el.classList.add('hidden'); return; }
+  el.classList.remove('hidden');
+  if (!S.bets) {
+    el.innerHTML = `<section class="card" style="text-align:center"><p class="hint" style="margin:0">Loading everyone's picks...</p></section>`;
+    try { S.bets = await rpc('get_bets'); }
+    catch (e) { el.innerHTML = `<section class="card"><p class="err">${esc(e.message)}</p></section>`; return; }
+  }
+  const bets = S.bets;
+  if (!bets.length) { el.innerHTML = `<section class="card" style="text-align:center"><h2 style="margin:0">No bets were placed 🤷</h2></section>`; return; }
+
+  const { prize } = payout(bets.length, st.katelyn_forfeit);
+  const wins = winnersOf(bets, st.winning_at), winSet = new Set(wins || []);
+  const mine = store.get();
+  const isMine = b => mine && b.first_name === mine.first_name && b.last_name === mine.last_name && Date.parse(b.pick_at) === Date.parse(mine.pick_at);
+
+  let h = '';
+  if (wins) {
+    h += `<section class="card winner">
+      <h2 style="margin-bottom:6px">🎉 He asked ${esc(fmtLong(st.winning_at))}!</h2>
+      <p class="hint" style="margin:0;color:var(--ink)">${wins.length > 1 ? 'Winners' : 'Winner'}: <b>${wins.map(b => esc(b.first_name + ' ' + b.last_name)).join(', ')}</b>
+      (${esc(offBy(Date.parse(wins[0].pick_at) - Date.parse(st.winning_at)))})<br>
+      ${wins.length > 1 ? `Split ${money(prize)}: <b>${money(prize / wins.length)} each</b>` : `Takes home <b>${money(prize)}</b>`}</p></section>`;
+  }
+  h += `<section class="card board">
+    <h2>Everyone's picks</h2>
+    <div id="boardCal"></div>
+    <div class="legend">
+      <span><i style="background:var(--blue-soft);border:1px solid var(--blue-mid)"></i>Has bets</span>
+      ${mine ? `<span><i style="border:2px solid var(--blue-deep)"></i>Your pick</span>` : ''}
+      ${wins ? `<span><i style="background:var(--gold-soft);border:2px solid var(--gold)"></i>Winning pick</span><span>💍 The day he asked</span>` : ''}
+    </div>
+    <details><summary>See all picks as a list</summary>` +
+    bets.map(b => {
+      const cls = ['li']; if (winSet.has(b)) cls.push('win'); else if (isMine(b)) cls.push('mine');
+      const right = wins ? (winSet.has(b) ? `🏆<b>${money(prize / wins.length)}</b>` : esc(offBy(Date.parse(b.pick_at) - Date.parse(st.winning_at)))) : '';
+      return `<div class="${cls.join(' ')}"><div>
+          <div class="li-name">${esc(b.first_name)} ${esc(b.last_name)}${isMine(b) ? ' <span style="color:var(--blue-deep);font-size:13px">(you)</span>' : ''}</div>
+          <div class="li-when">${esc(fmtShort(b.pick_at))}</div></div>
+        <div class="li-right">${right}</div></div>`;
+    }).join('') + `</details></section>`;
+
+  el.innerHTML = h;
+  if (!S.boardMonth) S.boardMonth = monthOf(ctKey(wins ? st.winning_at : bets[0].pick_at));
+  renderCal('board');
+}
+
+/* ---------- Start ---------- */
+loadStatus();
+</script>
+</body>
+</html>
