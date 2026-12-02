@@ -26,7 +26,7 @@
   h1{font-family:'Fraunces',serif;font-weight:800;font-size:clamp(34px,7.5vw,58px);line-height:1.02;margin:0 0 12px;letter-spacing:-.02em}
   h1 em{color:var(--blue-deep);font-style:italic}
   .sub{color:var(--muted);margin:0;font-size:17px}
-  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:480px;margin:22px auto 0}
+  .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:320px;margin:22px auto 0}
   .stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 8px;text-align:center}
   .stat span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
   .stat b{display:block;font-family:'Fraunces',serif;font-size:28px;margin-top:2px}
@@ -164,7 +164,6 @@
     <div class="stats">
       <div class="stat"><span>Bets in</span><b id="sEntries">0</b></div>
       <div class="stat"><span>Total pot</span><b id="sPot">$0</b></div>
-      <div class="stat"><span>Winner gets</span><b id="sPrize">$0</b></div>
     </div>
   </header>
 
@@ -178,8 +177,9 @@
       <li><span>Choose <b>one date and time</b> per person. Once you lock it in, <b>it's final</b>.</span></li>
       <li><span>You have to choose before betting closes: <b id="closeLabel">Dec 3, 11:59 PM</b>.</span></li>
       <li><span>You also have to send the <b>$5</b> before betting closes. Payment info is below.</span></li>
-      <li><span>Nobody sees anyone else's pick until betting closes. Everyone's picks are revealed on <b>December 4</b>.</span></li>
-      <li><span>If two people choose the same day, <b>closest time wins</b>.</span></li>
+      <li><span>Nobody sees anyone else's pick until betting closes.</span></li>
+      <li><span>Everyone's picks are revealed on <b>December 4</b>.</span></li>
+      <li><span><b>Closest day wins.</b> If two people choose the same day, <b>closest time wins</b>.</span></li>
     </ol>
   </section>
 
@@ -241,7 +241,7 @@
       <li>About 15 days spent together</li>
       <li>8 sleepovers</li>
       <li>Met all his roommates</li>
-      <li>They hold hands while walking</li>
+      <li>We hold hands while walking</li>
       <li>He dated his ex from the beginning of fall freshman year until November of junior year</li>
     </ul>
   </section>
@@ -288,6 +288,7 @@ const CONFIG = {
   ENTRY_FEE: 5,
   KATELYN_CUT: 0.10,
   TZ: 'America/Chicago',
+  LAST_DAY: '2027-06-30',   // last day people can pick
 };
 /* ================================================== */
 
@@ -356,10 +357,9 @@ async function loadStatus() {
 
 function render() {
   const st = S.status;
-  const { pot, prize } = payout(st.count, st.katelyn_forfeit);
+  const { pot } = payout(st.count, st.katelyn_forfeit);
   $('#sEntries').textContent = st.count;
   $('#sPot').textContent = money(pot);
-  $('#sPrize').textContent = money(prize);
   $('#closeLabel').textContent = fmtCT(st.close_at, {month:'short', day:'numeric'}) + ', ' + fmtCT(st.close_at, {hour:'numeric', minute:'2-digit'});
   $('#forfeitNote').classList.toggle('hidden', !st.katelyn_forfeit);
 
@@ -445,11 +445,16 @@ $('#betBtn').addEventListener('click', async () => {
 });
 
 /* ---------- Calendar ---------- */
+// Closest day wins; among picks that are equally close by day, closest time wins; exact ties split.
 function winnersOf(bets, winAt) {
   if (!winAt || !bets || !bets.length) return null;
-  const w = Date.parse(winAt), dist = b => Math.abs(Date.parse(b.pick_at) - w);
-  const best = Math.min(...bets.map(dist));
-  return bets.filter(b => dist(b) === best);
+  const wk = ctKey(winAt), w = Date.parse(winAt);
+  const dayDist = b => Math.abs(Date.parse(ctKey(b.pick_at) + 'T00:00:00Z') - Date.parse(wk + 'T00:00:00Z'));
+  const minDay = Math.min(...bets.map(dayDist));
+  const sameDay = bets.filter(b => dayDist(b) === minDay);
+  const dist = b => Math.abs(Date.parse(b.pick_at) - w);
+  const best = Math.min(...sameDay.map(dist));
+  return sameDay.filter(b => dist(b) === best);
 }
 
 function renderCal(which) {
@@ -461,6 +466,8 @@ function renderCal(which) {
   const days = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   const [ty, tm] = monthOf(today);
   const atMin = which === 'bet' && (y < ty || (y === ty && m <= tm));
+  const [ly, lm] = monthOf(CONFIG.LAST_DAY);
+  const atMax = which === 'bet' && (y > ly || (y === ly && m >= lm));
   const title = new Date(Date.UTC(y, m, 1)).toLocaleDateString('en-US', {month:'long', year:'numeric', timeZone:'UTC'});
 
   let groups = {}, winKeys = new Set(), actualKey = null, mineKey = null;
@@ -474,7 +481,7 @@ function renderCal(which) {
   let h = `<div class="cal-head">
       <button class="navbtn" type="button" data-nav="${which}:-1" ${atMin ? 'disabled' : ''} aria-label="Previous month">‹</button>
       <h4>${title}</h4>
-      <button class="navbtn" type="button" data-nav="${which}:1" aria-label="Next month">›</button>
+      <button class="navbtn" type="button" data-nav="${which}:1" ${atMax ? 'disabled' : ''} aria-label="Next month">›</button>
     </div><div class="grid">`;
   h += ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d => `<div class="dow">${d}</div>`).join('');
   for (let i = 0; i < first; i++) h += '<div></div>';
@@ -484,7 +491,7 @@ function renderCal(which) {
     const cls = ['day'];
     if (k === today) cls.push('today');
     if (which === 'bet') {
-      const ok = k >= today;
+      const ok = k >= today && k <= CONFIG.LAST_DAY;
       if (!ok) cls.push('past');
       if (k === S.selDate) cls.push('selected');
       h += `<button type="button" class="${cls.join(' ')}" data-date="${k}" ${ok ? '' : 'disabled'}><span class="num">${d}</span></button>`;
